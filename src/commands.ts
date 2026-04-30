@@ -20,6 +20,7 @@ Commands:
   /mem [query]          List or search memories
   /context              Show session/context stats
   /model                Show current model config
+  /think [off|high|max] Show or change thinking mode for this session
   /pwd                  Show shell workspace
   /sh <command>         Run a shell command directly
 
@@ -98,6 +99,30 @@ export async function handleSlashCommand(
         approvalMode: config.approvalMode,
       }, null, 2));
       return { handled: true };
+
+    case "/think":
+    case "/thinking": {
+      const value = arg.toLowerCase();
+      if (!arg) {
+        console.log(JSON.stringify({
+          thinking: config.thinking,
+          reasoningEffort: config.reasoningEffort,
+        }, null, 2));
+      } else if (["off", "disabled", "disable", "false", "0"].includes(value)) {
+        config.thinking = "disabled";
+        console.log("thinking disabled");
+      } else if (["on", "enabled", "enable", "true", "1"].includes(value)) {
+        config.thinking = "enabled";
+        console.log(`thinking enabled: ${config.reasoningEffort}`);
+      } else if (value === "high" || value === "max") {
+        config.thinking = "enabled";
+        config.reasoningEffort = value;
+        console.log(`thinking enabled: ${config.reasoningEffort}`);
+      } else {
+        console.log("Usage: /think [off|high|max]");
+      }
+      return { handled: true };
+    }
 
     case "/pwd":
       console.log(config.workspace);
